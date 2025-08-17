@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Diagnosis Results - ICD-11 Diagnosis System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4">
+            <i class="fas fa-chart-line"></i> Initial Diagnosis Results
+        </h2>
+
+        {% if icd_codes %}
+            <div class="alert alert-info mb-4">
+                <i class="fas fa-info-circle"></i>
+                <strong>Analysis Complete:</strong> Found {{ icd_codes|length }} potential ICD-11 codes based on the symptoms.
+                {% if not is_complete %}
+                Click "Continue with Follow-up Questions" to narrow down the diagnosis.
+                {% endif %}
+            </div>
+
+            <div class="row">
+                {% for code in icd_codes %}
+                <div class="col-lg-6 mb-4">
+                    <div class="card icd-card h-100 shadow-sm">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0 text-primary">{{ code.code }}</h6>
+                            <span class="badge bg-secondary">{{ code.category or 'General' }}</span>
+                        </div>
+                        <div class="card-body">
+                            <h5 class="card-title">{{ code.title }}</h5>
+                            <p class="card-text text-muted">{{ code.description }}</p>
+                            
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <small class="text-muted">Confidence Score</small>
+                                    <small class="fw-bold">{{ "%.1f"|format(code.confidence_score * 100) }}%</small>
+                                </div>
+                                <div class="confidence-bar">
+                                    <div class="confidence-fill 
+                                        {% if code.confidence_score >= 0.7 %}confidence-high
+                                        {% elif code.confidence_score >= 0.4 %}confidence-medium
+                                        {% else %}confidence-low{% endif %}"
+                                        style="width: {{ code.confidence_score * 100 }}%"></div>
+                                </div>
+                            </div>
+
+                            {% if code.matching_symptoms %}
+                            <div class="mb-2">
+                                <small class="text-muted d-block">Matching Symptoms:</small>
+                                {% for symptom in code.matching_symptoms %}
+                                    <span class="badge bg-success me-1 mb-1">
+                                        <i class="fas fa-check"></i> {{ symptom }}
+                                    </span>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+
+                            {% if code.non_matching_symptoms %}
+                            <div class="mb-2">
+                                <small class="text-muted d-block">Non-matching Symptoms:</small>
+                                {% for symptom in code.non_matching_symptoms %}
+                                    <span class="badge bg-warning me-1 mb-1">
+                                        <i class="fas fa-times"></i> {{ symptom }}
+                                    </span>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="text-center mt-4">
+                {% if show_followup_button %}
+                    <a href="{{ url_for('main.followup_questions') }}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-question-circle"></i> Continue with Follow-up Questions
+                        {% if questions_asked_count > 0 %}
+                            ({{ questions_asked_count }}/5 asked)
+                        {% endif %}
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('main.final_diagnosis') }}" class="btn btn-success btn-lg">
+                        <i class="fas fa-check-circle"></i> View Final Diagnosis
+                    </a>
+                {% endif %}
+                <a href="{{ url_for('main.new_diagnosis') }}" class="btn btn-outline-secondary btn-lg ms-3">
+                    <i class="fas fa-plus"></i> New Diagnosis
+                </a>
+            </div>
+
+        {% else %}
+            <div class="alert alert-warning">
+                <i class="fas fa-exclamation-triangle"></i>
+                <strong>No Results:</strong> Unable to generate ICD codes. Please try again with more detailed symptoms.
+            </div>
+            <div class="text-center">
+                <a href="{{ url_for('main.patient_form') }}" class="btn btn-primary">
+                    <i class="fas fa-arrow-left"></i> Back to Patient Form
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

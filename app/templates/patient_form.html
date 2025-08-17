@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Information - ICD-11 Diagnosis System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <h2 class="mb-4">
+            <i class="fas fa-user-md"></i> Patient Information
+        </h2>
+
+        <div class="alert alert-info mb-4">
+            <i class="fas fa-info-circle"></i>
+            <strong>Instructions:</strong> Please enter all patient information in the text box below. 
+            Include details such as:
+            <ul class="mb-0 mt-2">
+                <li>Patient demographics (name, age, gender)</li>
+                <li>Chief complaint and current symptoms</li>
+                <li>Medical history and medications</li>
+                <li>Duration and severity of symptoms</li>
+                <li>Any additional relevant information</li>
+            </ul>
+        </div>
+
+        <form action="{{ url_for('main.submit_patient') }}" method="POST">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Complete Patient Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="patient_info" class="form-label">
+                            <strong>Enter all patient information below:</strong>
+                        </label>
+                        <textarea class="form-control" id="patient_info" name="patient_info" rows="15" 
+                                  placeholder="Example:
+
+Patient Name: John Doe
+Age: 45
+Gender: Male
+
+Chief Complaint: Chest pain and shortness of breath for 2 days
+
+Current Symptoms: 
+- Sharp chest pain that worsens with deep breathing
+- Shortness of breath, especially when lying down
+- Rapid heartbeat
+- Mild fever (100.2°F)
+- Fatigue
+
+Medical History:
+- Hypertension (controlled with medication)
+- No previous heart problems
+- Non-smoker
+- Family history of heart disease (father)
+
+Current Medications:
+- Lisinopril 10mg daily
+- Multivitamin
+
+Duration: Symptoms started 2 days ago suddenly
+Severity: Moderate to severe pain (7/10)
+Additional Info: Recently returned from long flight, works desk job, mild ankle swelling noted
+
+Please provide similar detailed information for your patient..." 
+                                  required></textarea>
+                        <div class="form-text">
+                            <i class="fas fa-lightbulb"></i> 
+                            <strong>Tip:</strong> The more detailed information you provide, the more accurate the ICD-11 code suggestions will be.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between mt-4">
+                <a href="{{ url_for('main.index') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back
+                </a>
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="fas fa-search"></i> Start AI Diagnosis
+                </button>
+            </div>
+        </form>
+
+        <div class="card mt-4 bg-light">
+            <div class="card-body">
+                <h6 class="card-title">
+                    <i class="fas fa-shield-alt"></i> Privacy & Security
+                </h6>
+                <p class="card-text small mb-0">
+                    This information is processed securely and used only for generating diagnostic suggestions. 
+                    No patient data is stored permanently. This system is for educational purposes only.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Auto-resize textarea based on content
+    const textarea = document.getElementById('patient_info');
+    
+    function autoResize() {
+        textarea.style.height = 'auto';
+        textarea.style.height = textarea.scrollHeight + 'px';
+    }
+    
+    textarea.addEventListener('input', autoResize);
+    
+    // Initialize proper height on page load
+    window.addEventListener('load', autoResize);
+    
+    // Character counter
+    textarea.addEventListener('input', function() {
+        const charCount = this.value.length;
+        const minChars = 100;
+        
+        if (charCount < minChars) {
+            this.style.borderColor = '#ffc107';
+        } else {
+            this.style.borderColor = '#28a745';
+        }
+    });
+    
+    // Form validation
+    document.querySelector('form').addEventListener('submit', function(e) {
+        const patientInfo = document.getElementById('patient_info').value.trim();
+        
+        if (patientInfo.length < 50) {
+            e.preventDefault();
+            alert('Please provide more detailed patient information (at least 50 characters).');
+            return false;
+        }
+        
+        // Show loading state
+        const submitBtn = this.querySelector('button[type="submit"]');
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+        submitBtn.disabled = true;
+    });
+</script>
+{% endblock %}

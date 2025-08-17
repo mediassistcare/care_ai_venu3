@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}Follow-up Questions - ICD-11 Diagnosis System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <h2 class="mb-4">
+            <i class="fas fa-question-circle"></i> Follow-up Questions
+        </h2>
+
+        <div class="alert alert-info mb-4">
+            <i class="fas fa-info-circle"></i>
+            <strong>Differential Diagnosis:</strong> Please answer the following questions to help narrow down the diagnosis. 
+            These questions are designed to distinguish between similar conditions.
+        </div>
+
+        {% if questions %}
+        <form action="{{ url_for('main.submit_answers') }}" method="POST">
+            {% for question in questions %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="fas fa-question"></i> Question {{ loop.index }} of {{ questions|length }}
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">{{ question.question }}</p>
+                    
+                    {% if question.question_type == 'yes_no' %}
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="question_{{ loop.index0 }}" 
+                                   id="q{{ loop.index0 }}_yes" value="yes" required>
+                            <label class="form-check-label" for="q{{ loop.index0 }}_yes">
+                                Yes
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="question_{{ loop.index0 }}" 
+                                   id="q{{ loop.index0 }}_no" value="no" required>
+                            <label class="form-check-label" for="q{{ loop.index0 }}_no">
+                                No
+                            </label>
+                        </div>
+                    
+                    {% elif question.question_type == 'multiple_choice' and question.options %}
+                        {% for option in question.options %}
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="question_{{ loop.index0 }}" 
+                                   id="q{{ loop.index0 }}_{{ loop.index0 }}" value="{{ option }}" required>
+                            <label class="form-check-label" for="q{{ loop.index0 }}_{{ loop.index0 }}">
+                                {{ option }}
+                            </label>
+                        </div>
+                        {% endfor %}
+                    
+                    {% else %}
+                        <textarea class="form-control" name="question_{{ loop.index0 }}" 
+                                  rows="3" placeholder="Please provide a detailed answer..." required></textarea>
+                    {% endif %}
+
+                    {% if question.related_icd_codes %}
+                    <div class="mt-3">
+                        <small class="text-muted">
+                            <i class="fas fa-link"></i> This question helps differentiate between: 
+                            {% for code in question.related_icd_codes %}
+                                <span class="badge bg-light text-dark">{{ code }}</span>
+                            {% endfor %}
+                        </small>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+
+            <div class="d-flex justify-content-between mt-4">
+                <a href="{{ url_for('main.diagnosis_results') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Results
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-check"></i> Submit Answers
+                </button>
+            </div>
+        </form>
+
+        {% else %}
+            <div class="alert alert-warning">
+                <i class="fas fa-exclamation-triangle"></i>
+                <strong>No Questions Available:</strong> Unable to generate follow-up questions at this time.
+            </div>
+            <div class="text-center">
+                <a href="{{ url_for('main.diagnosis_results') }}" class="btn btn-primary">
+                    <i class="fas fa-arrow-left"></i> Back to Results
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Auto-resize textareas
+    document.querySelectorAll('textarea').forEach(textarea => {
+        textarea.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = this.scrollHeight + 'px';
+        });
+    });
+
+    // Form validation
+    document.querySelector('form')?.addEventListener('submit', function(e) {
+        const requiredInputs = this.querySelectorAll('[required]');
+        let allValid = true;
+        
+        requiredInputs.forEach(input => {
+            if (input.type === 'radio') {
+                const radioGroup = this.querySelectorAll(`[name="${input.name}"]`);
+                const isChecked = Array.from(radioGroup).some(radio => radio.checked);
+                if (!isChecked) {
+                    allValid = false;
+                }
+            } else if (!input.value.trim()) {
+                allValid = false;
+            }
+        });
+
+        if (!allValid) {
+            e.preventDefault();
+            alert('Please answer all questions before submitting.');
+        }
+    });
+</script>
+{% endblock %}

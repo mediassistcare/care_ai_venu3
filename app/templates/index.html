@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Welcome - ICD-11 Diagnosis System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="text-center mb-5">
+            <h1 class="display-4 text-primary">
+                <i class="fas fa-stethoscope"></i> ICD-11 Diagnosis System
+            </h1>
+            <p class="lead">Advanced AI-powered diagnostic assistance using ICD-11 classification</p>
+        </div>
+
+        <div class="card shadow">
+            <div class="card-body">
+                <h5 class="card-title">How it works:</h5>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="bg-primary rounded-circle text-white me-3" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
+                                <strong>1</strong>
+                            </div>
+                            <div>
+                                <h6 class="mb-0">Enter Patient Information</h6>
+                                <small class="text-muted">Provide symptoms, history, and demographics</small>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="bg-primary rounded-circle text-white me-3" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
+                                <strong>2</strong>
+                            </div>
+                            <div>
+                                <h6 class="mb-0">AI Analysis</h6>
+                                <small class="text-muted">Get 7-10 ICD-11 codes with confidence scores</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="bg-primary rounded-circle text-white me-3" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
+                                <strong>3</strong>
+                            </div>
+                            <div>
+                                <h6 class="mb-0">Follow-up Questions</h6>
+                                <small class="text-muted">Answer 5 strategic questions for refinement</small>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="bg-primary rounded-circle text-white me-3" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
+                                <strong>4</strong>
+                            </div>
+                            <div>
+                                <h6 class="mb-0">Final Diagnosis</h6>
+                                <small class="text-muted">Narrow down to 3 or fewer most likely codes</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mt-4">
+                    <a href="{{ url_for('main.patient_form') }}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-plus"></i> Start New Diagnosis
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="alert alert-warning mt-4" role="alert">
+            <i class="fas fa-exclamation-triangle"></i>
+            <strong>Important:</strong> This system is for educational and research purposes only. 
+            Always consult with qualified healthcare professionals for actual medical diagnosis and treatment.
+        </div>
+    </div>
+</div>
+{% endblock %}
